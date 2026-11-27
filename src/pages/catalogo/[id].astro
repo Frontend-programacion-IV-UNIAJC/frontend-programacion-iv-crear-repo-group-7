@@ -1,0 +1,177 @@
+---
+// catalogo/[id].astro
+// UNA plantilla que genera UNA pagina por producto: /catalogo/1, /catalogo/2...
+import Layout from "../../layouts/Layout.astro";
+import Etiqueta from "../../Components/ui/Etiqueta.astro";
+import Boton from "../../Components/ui/Boton.astro";
+import Estado from "../../Components/ui/Estado.astro";
+import { obtenerProductos } from "../../services/api.js";
+
+export async function getStaticPaths() {
+  const productos = await obtenerProductos();
+  return productos.map((producto) => ({
+    params: { id: String(producto.id) },
+    props: { producto },
+  }));
+}
+
+const { producto } = Astro.props;
+const {
+  titulo, descripcion, categoria, marca, precio, precioFinal, descuento,
+  calificacion, stock, envio, garantia, devolucion,
+} = producto;
+const etiquetas = producto.etiquetas ?? [];
+
+const base = import.meta.env.BASE_URL;
+const imagen = producto.imagenGrande ?? producto.imagen ?? "img/sin-imagen.svg";
+const src = imagen.startsWith("http") ? imagen : `${base}${imagen}`;
+const usd = (n: number) =>
+  new Intl.NumberFormat("es-CO", { style: "currency", currency: "USD" }).format(n);
+
+const ficha = [
+  ["Envío", envio],
+  ["Garantía", garantia],
+  ["Devolución", devolucion],
+  ["Disponibles", stock != null ? `${stock} unidades` : ""],
+].filter(([, valor]) => valor);
+---
+<Layout
+  titulo={`${titulo} — VitrinaDemo`}
+  descripcion={`${titulo}: ${categoria}. Precio, descuento y calificación.`}
+  activo="catalogo"
+>
+  <div class="contenedor detalle">
+    <a class="detalle__volver" href={`${base}catalogo`}>
+      <span aria-hidden="true">‹</span> Volver al catálogo
+    </a>
+
+    <section class="detalle__cabecera">
+      <img class="detalle__imagen" src={src} alt={titulo} width="640" height="480" />
+
+      <div class="detalle__info">
+        <p class="detalle__categoria">{categoria}{marca && ` · ${marca}`}</p>
+        <h1>{titulo}</h1>
+
+        <p class="detalle__precio">
+          <strong>{usd(precioFinal)}</strong> <span class="detalle__aprox">aprox.</span>
+          {descuento > 0 && <s class="detalle__antes">{usd(precio)}</s>}
+        </p>
+
+        <div class="detalle__etiquetas">
+          {descuento > 0 && <Etiqueta tono="oferta">-{descuento}%</Etiqueta>}
+          {calificacion != null && <Etiqueta tono="marca">★ {calificacion.toFixed(1)}</Etiqueta>}
+          {etiquetas.map((e) => <Etiqueta>{e}</Etiqueta>)}
+        </div>
+
+        <p class="detalle__descripcion">
+          {descripcion || "Descripción no disponible."}
+        </p>
+      </div>
+    </section>
+
+    {ficha.length > 0 ? (
+      <section class="detalle__ficha">
+        <h2>Información del producto</h2>
+        <dl>
+          {ficha.map(([nombre, valor]) => (
+            <>
+              <dt>{nombre}</dt>
+              <dd>{valor}</dd>
+            </>
+          ))}
+        </dl>
+      </section>
+    ) : (
+      <Estado
+        tipo="vacio"
+        titulo="Información adicional no disponible"
+        mensaje="No pudimos traer los detalles de envío y garantía. Intenta más tarde."
+      />
+    )}
+
+    <div>
+      <Boton href={`${base}catalogo`} variante="secundario">Ver otros productos</Boton>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .detalle {
+    display: grid;
+    gap: var(--esp-5);
+    padding-block: var(--esp-5);
+  }
+  .detalle__volver {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-height: 44px;
+    padding: 0 var(--esp-3);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-pill);
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  /* Celular: imagen arriba y datos debajo. Escritorio: dos columnas. */
+  .detalle__cabecera {
+    display: grid;
+    gap: var(--esp-4);
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .detalle__cabecera {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--esp-6);
+    }
+  }
+  .detalle__imagen {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    border-radius: var(--radio-l);
+    box-shadow: var(--sombra-2);
+    background: var(--color-superficie);
+  }
+  .detalle__info { min-width: 0; }
+  .detalle__info h1 { overflow-wrap: anywhere; margin-bottom: var(--esp-2); }
+  .detalle__categoria {
+    margin: 0 0 var(--esp-1);
+    font-size: var(--texto-s);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-texto);
+  }
+  .detalle__precio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--esp-2);
+    margin: 0 0 var(--esp-3);
+  }
+  .detalle__precio strong { font-size: var(--texto-xl); }
+  .detalle__aprox { font-size: var(--texto-s); }
+  .detalle__antes { color: var(--color-texto-suave); }
+  .detalle__etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+    margin-bottom: var(--esp-3);
+  }
+  .detalle__descripcion { max-width: var(--ancho-lectura); color: var(--color-texto); }
+  .detalle__ficha {
+    padding: var(--esp-4);
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-m);
+  }
+  .detalle__ficha h2 { font-size: var(--texto-l); margin-top: 0; }
+  .detalle__ficha dl { margin: 0; display: grid; gap: var(--esp-2); }
+  .detalle__ficha dt { font-size: var(--texto-xs); font-weight: 700; color: var(--color-texto-suave); }
+  .detalle__ficha dd { margin: 0 0 var(--esp-2); padding-bottom: var(--esp-2); border-bottom: 1px solid var(--color-borde); }
+  .detalle__ficha dd:last-child { border-bottom: 0; }
+</style>

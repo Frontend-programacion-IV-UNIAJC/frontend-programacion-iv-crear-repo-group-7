@@ -1,0 +1,32 @@
+---
+// Estado.astro
+// Mensaje cuando no hay contenido: "vacio" | "error" | "cargando".
+// El contenido del slot son las salidas (botones).
+const { tipo = "vacio", titulo, mensaje } = Astro.props;
+const rol = tipo === "error" ? "alert" : "status";
+---
+<div class={`estado estado--${tipo}`} role={rol}>
+  <h2 class="estado__titulo">{titulo}</h2>
+  {mensaje && <p class="estado__mensaje">{mensaje}</p>}
+  <div class="estado__acciones"><slot /></div>
+</div>
+
+<style>
+  .estado {
+    display: grid;
+    justify-items: center;
+    gap: var(--esp-2);
+    padding: var(--esp-6) var(--esp-4);
+    background: var(--color-superficie);
+    border: 2px dashed var(--color-borde-fuerte);
+    border-radius: var(--radio-m);
+    text-align: center;
+  }
+  .estado--error {
+    background: var(--color-error-suave);
+    border-color: var(--color-error);
+  }
+  .estado__titulo { margin: 0; font-size: var(--texto-l); }
+  .estado__mensaje { margin: 0; max-width: 46ch; color: var(--color-texto-suave); }
+  .estado__acciones { margin-top: var(--esp-2); }
+</style>
