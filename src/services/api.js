@@ -2,7 +2,7 @@
 // UNICO archivo que habla con la API. Las paginas solo llaman obtenerProductos().
 // API: https://dummyjson.com/products?limit=12  (la lista viene en datos.products)
 
-// TODO: ajusten esta ruta y este nombre a su archivo de datos de prueba (carpeta src/Data)
+// Datos de prueba (respaldo si la API falla): src/Data/productos.js
 import { productos as productosPrueba } from "../Data/productos.js";
 
 const URL_API = "https://dummyjson.com/products?limit=12";
@@ -56,7 +56,11 @@ const CATEGORIAS_ES = {
 
 const SIN_IMAGEN = "img/sin-imagen.svg"; // ruta relativa: la tarjeta le pega base
 
-/** Traduce un producto de DummyJSON al formato de la interfaz. */
+/**
+ * Traduce un producto de DummyJSON al formato de la interfaz.
+ * @param {any} p  producto tal como lo entrega la API
+ * @returns {Producto}
+ */
 export function adaptarProducto(p) {
   const precio = Number(p.price) || 0;
   const descuento = Math.round(Number(p.discountPercentage) || 0);
@@ -90,7 +94,8 @@ export async function obtenerProductos() {
     if (!Array.isArray(datos.products)) throw new Error("La API no devolvió 'products'");
     return datos.products.map(adaptarProducto);
   } catch (error) {
-    console.warn(`[api] No se pudo leer la API (${error.message}). Se usan los datos de prueba.`);
+    const motivo = error instanceof Error ? error.message : String(error);
+    console.warn(`[api] No se pudo leer la API (${motivo}). Se usan los datos de prueba.`);
     return productosPrueba;
   }
 }

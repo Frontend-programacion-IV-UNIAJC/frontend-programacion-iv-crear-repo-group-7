@@ -1,8 +1,12 @@
 ---
 // Paginacion.astro
 // Hoy solo se ve. Cambia de pagina cuando agreguemos JavaScript.
-const { actual = 1, total = 3 } = Astro.props;
-const paginas = Array.from({ length: total }, (_, i) => i + 1);
+interface Props {
+  actual?: number;
+  total?: number;
+}
+const { actual = 1, total = 1 } = Astro.props;
+const paginas = Array.from({ length: total }, (_, i: number) => i + 1);
 ---
 
 <nav class="paginacion" aria-label="Paginas del catalogo">
@@ -60,13 +64,13 @@ const paginas = Array.from({ length: total }, (_, i) => i + 1);
   }
 
   .paginacion__boton:hover:not(:disabled) {
-    border-color: var(--color-marca);
-    color: var(--color-marca);
+    border-color: var(--color-marca-oscuro);
+    color: var(--color-marca-oscuro);
   }
 
   .paginacion__boton[aria-current="page"] {
-    background: var(--color-marca);
-    border-color: var(--color-marca);
+    background: var(--color-marca-oscuro);
+    border-color: var(--color-marca-oscuro);
     color: #ffffff;
   }
 
@@ -76,5 +80,3 @@ const paginas = Array.from({ length: total }, (_, i) => i + 1);
     cursor: not-allowed;
   }
 </style>
-
- 

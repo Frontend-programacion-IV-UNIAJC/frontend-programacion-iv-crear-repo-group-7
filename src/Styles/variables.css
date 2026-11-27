@@ -1,26 +1,27 @@
-/* Sistema de Diseño VitrinaDemo */
+/* Sistema de Diseño VitrinaDemo — paleta del mockup de escritorio (1440 px) */
 
 :root {
-  /* color de marca (violeta del header y tarjetas) */
-  --color-marca: #8b7cf6;
-  --color-marca-oscuro: #5b49d6;   /* hover, enlaces y textos sobre fondo claro */
-  --color-marca-suave: #e6e1fd;
-  --color-marca-borde: #c9c0fa;
+  /* color de marca (lavanda del mockup) */
+  --color-marca: #b3b9f0;          /* barras, banners, tarjetas */
+  --color-marca-oscuro: #4f46c8;   /* botones y enlaces: blanco sobre este tono pasa contraste AA */
+  --color-marca-suave: #e1e4fa;
+  --color-marca-borde: #8c95d6;
 
-  /* acento azul (fondo general del mockup) */
-  --color-acento: #8fb1ff;
-  --color-acento-suave: #dbe6ff;
+  /* azul del fondo y de la barra superior */
+  --color-acento: #9fcdf5;         /* barra del header */
+  --color-acento-suave: #cfe8fb;
 
   /* neutros */
-  --color-texto: #111111;
-  --color-texto-suave: #3d3d4d;
-  --color-texto-tenue: #5c5c6e;
+  --color-texto: #14203a;          /* azul marino */
+  --color-texto-suave: #34405a;
+  --color-texto-tenue: #4b5670;
   --color-fondo: #ffffff;
-  --color-lienzo: #8fb1ff;         /* fondo de la página */
-  --color-superficie: #ffffff;     /* placeholders, buscador, banners */
-  --color-borde: #111111;          /* el mockup usa bordes negros finos */
-  --color-borde-fuerte: #111111;
-  --color-chip: #222222;           /* botones de "Categorías Populares" */
+  --color-lienzo: #a8d8fa;         /* fondo de la página */
+  --color-superficie: #ffffff;
+  --color-crema: #f5f5e0;          /* recuadros de imagen y filas de la ficha */
+  --color-borde: #8aa6d8;          /* líneas divisorias del mockup */
+  --color-borde-fuerte: #5d78b0;
+  --color-chip: #222222;
   --color-chip-texto: #ffffff;
 
   /* color estados */
@@ -29,13 +30,14 @@
   --color-exito: #1e6b3a;
   --color-exito-suave: #eef6f1;
 
-  /* tipografia (el mockup usa sans-serif en todo) */
+  /* tipografia */
   --fuente: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --fuente-texto: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --texto-xxl: 2.75rem;
   --texto-xl: 2rem;
   --texto-l: 1.5rem;
   --texto-M: 1.125rem;
+  --texto-m: 1.125rem;      /* alias: CSS distingue mayúsculas */
   --texto-base: 1rem;
   --texto-s: 0.875rem;
   --texto-xs: 0.75rem;
@@ -49,16 +51,17 @@
   --esp-6: 3rem;
   --esp-7: 4.5rem;
 
-  /* radios (faltaba --radio-s, lo usa :focus-visible) */
+  /* radios */
   --radio-s: 6px;
   --radio-m: 10px;
   --radio-l: 16px;
-  --radio-pill: 999px;             /* buscador */
+  --radio-pill: 999px;
+  --radio-pildora: 999px;   /* alias: lo usan los componentes de clase */
 
   /* elevacion */
-  --sombra-1: 0 1px 2px rgba(17, 17, 17, 0.08);
-  --sombra-2: 0 6px 20px -8px rgba(17, 17, 17, 0.2);
-  --sombra-3: 0 18px 40px -16px rgba(17, 17, 17, 0.3);
+  --sombra-1: 0 1px 2px rgba(20, 32, 58, 0.08);
+  --sombra-2: 0 6px 20px -8px rgba(20, 32, 58, 0.2);
+  --sombra-3: 0 18px 40px -16px rgba(20, 32, 58, 0.3);
 
   /* medidas */
   --ancho-maximo: 1180px;
