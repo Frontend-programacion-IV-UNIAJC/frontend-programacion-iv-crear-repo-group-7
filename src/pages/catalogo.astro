@@ -1,0 +1,63 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Filtros from "../Components/catalogo/Filtros.astro";
+import BarraDeBusqueda from "../Components/catalogo/BarraDeBusqueda.astro";
+import CardGrid from "../Components/catalogo/CardGrid.astro";
+import Paginacion from "../Components/catalogo/Paginacion.astro";
+import { obtenerProductos } from "../services/api.js";
+
+// Datos reales (o de prueba si la API falla)
+const productos = await obtenerProductos();
+
+// Las opciones de los filtros salen de los datos, no se escriben a mano
+const categorias = [...new Set(productos.map((p) => p.categoria))];
+const ordenes = ["Popularidad", "Precio: menor a mayor", "Precio: mayor a menor"];
+
+const POR_PAGINA = 12;
+const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
+---
+<Layout
+  titulo="Catálogo — VitrinaDemo"
+  descripcion="Catálogo de productos con filtros por categoría y precio, y orden por precio o popularidad."
+  activo="catalogo"
+  ancho="ancho"
+>
+  <div class="contenedor catalogo">
+    <header class="catalogo__cabecera">
+      <h1>Catálogo</h1>
+      <p>Filtra por categoría y ordena por precio o popularidad.</p>
+    </header>
+
+    <BarraDeBusqueda />
+
+    <div class="catalogo__cuerpo">
+      <Filtros categorias={categorias} ordenes={ordenes} />
+
+      <section aria-label="Productos">
+        <p class="catalogo__conteo">{productos.length} productos</p>
+        <CardGrid productos={productos} />
+        <Paginacion actual={1} total={totalPaginas} />
+      </section>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .catalogo {
+    display: grid;
+    gap: var(--esp-4);
+    padding-top: var(--esp-4);
+  }
+  .catalogo__cabecera h1 { margin-bottom: var(--esp-1); }
+  .catalogo__cabecera p { margin: 0; color: var(--color-texto-suave); }
+  .catalogo__cuerpo {
+    display: grid;
+    gap: var(--esp-4);
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .catalogo__cuerpo { grid-template-columns: 260px 1fr; gap: var(--esp-5); }
+  }
+  .catalogo__conteo { margin: 0 0 var(--esp-3); font-weight: 600; }
+  section { min-width: 0; }
+</style>

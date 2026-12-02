@@ -1,0 +1,62 @@
+// Data/productos.js
+// Datos de prueba de VitrinaDemo, en el MISMO formato que devuelve adaptarProducto().
+// Se usan solo si la API falla durante el build.
+const SIN_IMAGEN = "img/sin-imagen.svg";
+
+export const productos = [
+  {
+    id: "1",
+    titulo: "Auriculares de prueba",
+    descripcion: "Producto de ejemplo para cuando la API no responde.",
+    categoria: "Accesorios de celular",
+    marca: "VitrinaDemo",
+    precio: 40,
+    descuento: 10,
+    precioFinal: 36,
+    calificacion: 4.5,
+    stock: 20,
+    imagen: SIN_IMAGEN,
+    imagenGrande: SIN_IMAGEN,
+    etiquetas: ["prueba"],
+    envio: "",
+    garantia: "",
+    devolucion: "",
+  },
+  {
+    id: "2",
+    titulo: "Licuadora de prueba",
+    descripcion: "Producto de ejemplo para cuando la API no responde.",
+    categoria: "Cocina",
+    marca: "VitrinaDemo",
+    precio: 60,
+    descuento: 20,
+    precioFinal: 48,
+    calificacion: 4.2,
+    stock: 12,
+    imagen: SIN_IMAGEN,
+    imagenGrande: SIN_IMAGEN,
+    etiquetas: ["prueba"],
+    envio: "",
+    garantia: "",
+    devolucion: "",
+  },
+  {
+    id: "3",
+    titulo: "Zapatillas de prueba",
+    descripcion: "Producto de ejemplo para cuando la API no responde.",
+    categoria: "Zapatos de mujer",
+    marca: "VitrinaDemo",
+    precio: 80,
+    descuento: 5,
+    precioFinal: 76,
+    calificacion: 4.8,
+    stock: 8,
+    imagen: SIN_IMAGEN,
+    imagenGrande: SIN_IMAGEN,
+    etiquetas: ["prueba"],
+    envio: "",
+    garantia: "",
+    devolucion: "",
+  },
+];
+ 
