@@ -3,7 +3,7 @@
 Proyecto académico de **Programación IV · Frontend** (UNIAJC), Grupo 7.
 Catálogo para encontrar y comparar productos en un solo lugar: precio, descuento y calificación a la vista, con filtros por categoría, orden por precio o popularidad y paginación.
 
-**Integrantes:** Yerik Zambrano · Juan Manuel Toro
+**Integrantes:** Yerik Zambrano · Juan Manuel Toro Morales
 **Cliente (entrevistado):** Andrés Zapata
 
 ## Publicación
