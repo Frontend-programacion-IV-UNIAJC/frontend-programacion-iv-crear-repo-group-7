@@ -2,6 +2,10 @@
 // Filtros.astro
 // Una fila desplazable en el celular; una barra lateral en escritorio.
 // Hoy solo se ven. Empiezan a filtrar cuando agreguemos JavaScript.
+interface Props {
+  categorias?: string[];
+  dificultades?: string[];
+}
 const { categorias = [], dificultades = [] } = Astro.props;
 ---
 

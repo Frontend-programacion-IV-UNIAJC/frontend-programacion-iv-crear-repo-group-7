@@ -4,48 +4,35 @@ import Filtros from "../catalogo/Filtros.astro";
 import BarraDeBusqueda from "../catalogo/BarraDeBusqueda.astro";
 import CardGrid from "../catalogo/CardGrid.astro";
 import Paginacion from "../catalogo/Paginacion.astro";
-import { recetas, categorias, dificultades } from "../Data/datos-de-pruebas.js";
+import { recetas, categorias, dificultades } from "../Data/datos-de-pruebas";
 ---
 
 <Layout
-titulo="Catalogo — SaborU"
-    descripcion="Catalogo de recetas rapidas con tiempo y dificultad visibles."
-    activo="catalogo"
->
-    <div class="contenedor">
-        <p class="rotulo">Catalogo</p>
-        <h1>Que puedes cocinar hoy</h1>
-        <p class="entrada">
-            Filtra por categoria o por dificultad. Cada ficha indica cuanto tarda de
-            verdad, no cuanto dura el video.
-        </p>
-
-        <div class="catalogo">
-            <Filtros categorias={categorias} dificultades={dificultades} />
-
-            <div class="catalogo__resultados">
-                <BarraDeBusqueda />
-                <p class="catalogo__conteo" role="status">
-                    <strong>{recetas.length}</strong> recetas encontradas
-                </p>
-                <CardGrid recetas={recetas} />
-                <Paginacion actual={1} total={3} />
-            </div>
-        </div>
-    </div>
-    </Layout>
-
-<Layout
-  titulo="Catálogo — VitrinaDemo"
-  descripcion="Catálogo de productos con filtros por categoría y precio, y orden por precio o popularidad."
+  titulo="Catalogo — SaborU"
+  descripcion="Catalogo de recetas rapidas con tiempo y dificultad visibles."
   activo="catalogo"
 >
-  <section class="contenedor">
-    <h1>Encuentra lo que buscas</h1>
-    <p class="entrada">Filtra por categoría y precio, y ordena por precio o popularidad.</p>
-    <div class="pendiente">Se construye en la clase 5.</div>
-  </section>
+  <div class="contenedor">
+    <p class="rotulo">Catalogo</p>
+    <h1>Que puedes cocinar hoy</h1>
+    <p class="entrada">
+      Filtra por categoria o por dificultad. Cada ficha indica cuanto tarda de
+      verdad, no cuanto dura el video.
+    </p>
 
+    <div class="catalogo">
+      <Filtros categorias={categorias} dificultades={dificultades} />
+
+      <div class="catalogo__resultados">
+        <BarraDeBusqueda />
+        <p class="catalogo__conteo" role="status">
+          <strong>{recetas.length}</strong> recetas encontradas
+        </p>
+        <CardGrid recetas={recetas} />
+        <Paginacion actual={1} total={3} />
+      </div>
+    </div>
+  </div>
 </Layout>
 
 <style>
@@ -53,8 +40,6 @@ titulo="Catalogo — SaborU"
     max-width: var(--ancho-lectura);
     color: var(--color-texto-suave);
   }
-
-
   /* Celular: filtros arriba y resultados debajo (una sola columna) */
   .catalogo {
     display: grid;
@@ -84,15 +69,6 @@ titulo="Catalogo — SaborU"
   .catalogo__conteo strong {
     color: var(--color-texto);
   }
-
+</style>
 
  
-  .pendiente {
-    margin-top: var(--esp-5);
-    padding: var(--esp-6) var(--esp-4);
-    border: 2px dashed var(--color-texto-tenue);
-    border-radius: var(--radio-m);
-    color: var(--color-texto);
-    text-align: center;
-  }
-</style>
