@@ -1,24 +1,41 @@
 ---
-import Card from "./Card.astro";
 
-const { recetas } = Astro.props;
+import { check } from "astro:schema";
+import { Card } from "./Card.astro";
+
+
+const {recetas, mostrar = recetas.length} = Astro.props;
+
+
+const normalizar = (texto: string) => 
+  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 ---
 
 <ul class="rejilla">
-    {recetas.map((receta: any) => (
-        <li>
-            <Card receta={receta} />
-        </li>
-    ))}
+  {recetas.map((receta: any, i) => (
+    <li
+      hidden={i >= mostrar}
+      data-id={receta.id}
+      data-categoria={receta.categoria}
+      data-dificultad={receta.dificultad}
+      data-buscar={normalizar(
+        [receta.nombre, receta.categoria, receta.area, ...(receta.ingredientes ?? [])].join(" ")
+      )}
+    >
+      <Card receta={receta} />
+    </li>
+  ))}
 </ul>
 
 <style>
-    .rejilla {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: var(--esp-4);
-        list-style: none;
-        margin: 0;
-        padding: 0;
-    }
+  .rejilla {
+    display: grid;
+    /* Caben tantas columnas de 260 px como permita el ancho. auto-fill (no auto-fit): si el
+       JavaScript deja una sola tarjeta visible, conserva su ancho y no ocupa toda la fila */
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: var(--esp-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
 </style>
