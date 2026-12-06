@@ -11,11 +11,11 @@ import { obtenerResetas }  from "../services/api.js";
 
 const recetas = await obtenerRecetas();
 
-// Los filtros salen de los datos reales: si la API agrega una categoria, aparece sola.
+
 const categorias = [...new Set(recetas.map((r) => r.categoria))].sort();
 const dificultades = ["Facil", "Media", "Dificil"].filter((d) => recetas.some((r) => r.dificultad === d));
 
-// Seis por pagina, como el mockup. Las otras paginas se activan con JavaScript despues.
+
 const POR_PAGINA = 6;
 const paginas = Math.ceil(recetas.length / POR_PAGINA);
 ---
