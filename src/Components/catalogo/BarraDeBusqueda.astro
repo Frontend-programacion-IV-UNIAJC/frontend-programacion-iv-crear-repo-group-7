@@ -1,12 +1,13 @@
 ---
 //BarraDeBusqueda.astro
-//Hoy solo se ve, empieza a buscar cuando agreguemos javascript
+// BarraDeBusqueda.astro
+// Hoy solo se ve, empieza a buscar cuando agreguemos JavaScript
 
-const { placeholder = "Buscar receta por nombre o ingrediente" } = Astro.props;
+const { placeholder = "Buscar productos, marcas y más…" } = Astro.props;
 ---
 
 <form class="busqueda" role="search" onsubmit="return false">
-    <label class="solo-lectores" for="buscar">Buscar recetas</label>
+    <label class="solo-lectores" for="buscar">Buscar productos</label>
     <svg class="busqueda__icono" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="7" />
         <path d="M20 20l-3.5-3.5" />
@@ -29,7 +30,7 @@ const { placeholder = "Buscar receta por nombre o ingrediente" } = Astro.props;
     left: var(--esp-3);
     top: 50%;
     transform: translateY(-50%);
-    color: var(--color-texto-tenue);
+    color: var(--color-texto-suave);
     pointer-events: none;
   }
 
