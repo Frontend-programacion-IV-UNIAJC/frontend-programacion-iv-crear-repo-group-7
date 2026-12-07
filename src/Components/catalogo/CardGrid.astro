@@ -1,16 +1,25 @@
 ---
 import Card from "./Card.astro";
 
-interface Props {
-  productos?: any[];
-}
-const { productos = [] } = Astro.props;
+const { recetas, mostrar = recetas.length } = Astro.props;
+
+// Texto en minusculas y sin tildes: asi "Pollo", "pollo" y "POLLO" se encuentran igual.
+const normalizar = (texto: string) =>
+  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 ---
 
 <ul class="rejilla">
-  {productos.map((producto) => (
-    <li>
-      <Card producto={producto} />
+  {recetas.map((receta: any, i: number) => (
+    <li
+      hidden={i >= mostrar}
+      data-id={receta.id}
+      data-categoria={receta.categoria}
+      data-dificultad={receta.dificultad}
+      data-buscar={normalizar(
+        [receta.nombre, receta.categoria, receta.area, ...(receta.ingredientes ?? [])].join(" ")
+      )}
+    >
+      <Card receta={receta} />
     </li>
   ))}
 </ul>
@@ -18,7 +27,9 @@ const { productos = [] } = Astro.props;
 <style>
   .rejilla {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    /* Caben tantas columnas de 260 px como permita el ancho. auto-fill (no auto-fit): si el
+       JavaScript deja una sola tarjeta visible, conserva su ancho y no ocupa toda la fila */
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: var(--esp-4);
     list-style: none;
     margin: 0;
