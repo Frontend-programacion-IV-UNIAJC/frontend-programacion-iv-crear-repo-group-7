@@ -1,0 +1,1 @@
+import{n as e,t}from"./favoritos.qricxu1B.js";var n=e();document.querySelectorAll(`.tarjeta__favorito`).forEach(e=>{let r=e.dataset.id??``;e.setAttribute(`aria-pressed`,String(n.includes(r))),e.addEventListener(`click`,()=>{let n=t(r);e.setAttribute(`aria-pressed`,String(n))})});
