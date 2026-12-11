@@ -17,7 +17,7 @@ export async function getStaticPaths() {
 
 const { producto } = Astro.props;
 const {
-  titulo, descripcion, categoria, marca, precio, precioFinal, descuento,
+  id, titulo, descripcion, categoria, marca, precio, precioFinal, descuento,
   calificacion, stock, envio, garantia, devolucion,
 } = producto;
 const etiquetas = producto.etiquetas ?? [];
@@ -66,6 +66,13 @@ const ficha = [
         <p class="detalle__descripcion">
           {descripcion || "Descripción no disponible."}
         </p>
+
+        <button class="detalle__guardar" type="button" aria-pressed="false" data-id={id}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8.8a5.5 5.5 0 0 0 0-7.8Z" />
+          </svg>
+          <span class="detalle__guardar-texto">Guardar en favoritos</span>
+        </button>
       </div>
     </section>
 
@@ -94,6 +101,23 @@ const ficha = [
     </div>
   </div>
 </Layout>
+
+<script>
+  // El mismo cajon de favoritos que usan las tarjetas del catalogo.
+  import { leerFavoritos, alternarFavorito } from "../../scripts/favoritos.js";
+
+  const boton = document.querySelector<HTMLButtonElement>(".detalle__guardar")!;
+  const texto = boton.querySelector<HTMLElement>(".detalle__guardar-texto")!;
+  const id = boton.dataset.id ?? "";
+
+  function pintar(guardado: boolean) {
+    boton.setAttribute("aria-pressed", String(guardado));
+    texto.textContent = guardado ? "Guardado en favoritos" : "Guardar en favoritos";
+  }
+
+  pintar(leerFavoritos().includes(id));
+  boton.addEventListener("click", () => pintar(alternarFavorito(id)));
+</script>
 
 <style>
   .detalle {
@@ -163,6 +187,29 @@ const ficha = [
     margin-bottom: var(--esp-3);
   }
   .detalle__descripcion { max-width: var(--ancho-lectura); color: var(--color-texto); }
+  .detalle__guardar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-height: 44px;
+    margin-top: var(--esp-3);
+    padding: 0 var(--esp-4);
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-texto);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-s);
+    cursor: pointer;
+  }
+  .detalle__guardar:hover { border-color: var(--color-marca-oscuro); color: var(--color-marca-oscuro); }
+  /* Guardado: el estado lo dice aria-pressed, no una clase */
+  .detalle__guardar[aria-pressed="true"] {
+    border-color: var(--color-marca-oscuro);
+    background: var(--color-marca-suave);
+    color: var(--color-marca-oscuro);
+  }
+  .detalle__guardar[aria-pressed="true"] svg { fill: currentColor; }
   .detalle__ficha {
     padding: var(--esp-4);
     background: var(--color-superficie);

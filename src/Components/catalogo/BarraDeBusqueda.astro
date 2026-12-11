@@ -1,8 +1,9 @@
 ---
-//BarraDeBusqueda.astro
 // BarraDeBusqueda.astro
-// Hoy solo se ve, empieza a buscar cuando agreguemos JavaScript
-
+// Campo de busqueda. El script de cada pagina (catalogo, favoritos) lo lee por su id "buscar".
+interface Props {
+  placeholder?: string;
+}
 const { placeholder = "Buscar productos, marcas y más…" } = Astro.props;
 ---
 

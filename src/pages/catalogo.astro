@@ -47,6 +47,7 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
           <span id="conteo-texto">productos encontrados</span>
         </p>
 
+        <h2 class="solo-lectores">Productos</h2>
         <CardGrid productos={productos} mostrar={POR_PAGINA} />
 
         <div id="sin-resultados" hidden>

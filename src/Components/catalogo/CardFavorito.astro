@@ -2,13 +2,15 @@
 // CardFavorito.astro
 // Tarjeta horizontal de la lista de deseados: imagen a la izquierda; titulo, precio,
 // calificacion y "Anadir al carrito" a la derecha. Lo recibe todo por props.
+interface Props {
+  producto: any;
+}
 const { producto } = Astro.props;
 const { id, titulo, imagen, precio, descuento, precioFinal, calificacion } = producto;
 const base = import.meta.env.BASE_URL;
 const src = imagen.startsWith("http") ? imagen : `${base}${imagen}`;
 
-/** @param {number} n */
-const usd = (n) =>
+const usd = (n: number) =>
   new Intl.NumberFormat("es-CO", { style: "currency", currency: "USD" }).format(n);
 
 const llenas = Math.max(0, Math.min(5, Math.round(calificacion ?? 0)));
