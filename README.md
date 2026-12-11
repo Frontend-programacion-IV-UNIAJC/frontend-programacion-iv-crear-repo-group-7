@@ -155,13 +155,12 @@ Resultados de Lighthouse en modo móvil, medidos sobre la página publicada (inf
 
 | Página | Rendimiento | Accesibilidad | Mejores prácticas | SEO |
 |---|---|---|---|---|
-| Inicio | _medir_ | _medir_ | _medir_ | _medir_ |
-| Catálogo | _medir_ | _medir_ | _medir_ | _medir_ |
-| Detalle | _medir_ | _medir_ | _medir_ | _medir_ |
-| Ofertas | _medir_ | _medir_ | _medir_ | _medir_ |
-| Favoritos | _medir_ | _medir_ | _medir_ | _medir_ |
-| Contacto | _medir_ | _medir_ | _medir_ | _medir_ |
-| Acerca de | _medir_ | _medir_ | _medir_ | _medir_ |
+| Inicio | 99 | 100 | 100 | 100 |
+| Catálogo | 100 | 100 | 100 | 100 |
+| Detalle | 99 | 100 | 100 | 100 |
+| Favoritos | 99 | 100 | 100 | 100 |
+| Contacto | 100 | 100 | 100 | 100 |
+| Acerca de | 99 | 100 | 100 | 100 |
 
 ## 11. Decisiones de diseño
 
