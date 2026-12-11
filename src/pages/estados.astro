@@ -1,0 +1,49 @@
+---
+// Muestra los tres estados juntos: sirve para revisarlos y para las capturas del taller.
+import Layout from "../layouts/Layout.astro";
+import Estado from "../Components/ui/Estado.astro";
+import Boton from "../Components/ui/Boton.astro";
+
+const base = import.meta.env.BASE_URL;
+---
+<Layout
+  titulo="Estados — VitrinaDemo"
+  descripcion="Los estados de vacío, error y carga de VitrinaDemo."
+>
+  <section class="contenedor estados">
+    <h1>Estados de la interfaz</h1>
+
+    <div class="estados__rejilla">
+      <section aria-labelledby="t-vacio">
+        <h2 id="t-vacio">Vacío</h2>
+        <Estado tipo="vacio">
+          <Boton href={base} data-volver>Volver atrás</Boton>
+        </Estado>
+      </section>
+
+      <section aria-labelledby="t-error">
+        <h2 id="t-error">Error</h2>
+        <Estado tipo="error">
+          <Boton href={base} data-volver>Volver atrás</Boton>
+        </Estado>
+      </section>
+
+      <section aria-labelledby="t-cargando">
+        <h2 id="t-cargando">Cargando</h2>
+        <Estado tipo="cargando" />
+      </section>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .estados__rejilla {
+    display: grid;
+    gap: var(--esp-5);
+    margin-top: var(--esp-4);
+  }
+  .estados__rejilla h2 { font-size: var(--texto-M); margin-bottom: var(--esp-2); }
+  @media (min-width: 900px) {
+    .estados__rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  }
+</style>
