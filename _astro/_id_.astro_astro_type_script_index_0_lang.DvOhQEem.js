@@ -1,0 +1,1 @@
+import{n as e,t}from"./favoritos.qricxu1B.js";var n=document.querySelector(`.detalle__guardar`),r=n.querySelector(`.detalle__guardar-texto`),i=n.dataset.id??``;function a(e){n.setAttribute(`aria-pressed`,String(e)),r.textContent=e?`Guardado en favoritos`:`Guardar en favoritos`}a(e().includes(i)),n.addEventListener(`click`,()=>a(t(i)));
