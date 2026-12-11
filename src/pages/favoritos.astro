@@ -1,0 +1,23 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Estado from "../Components/ui/Estado.astro";
+import Boton from "../Components/ui/Boton.astro";
+
+const base = import.meta.env.BASE_URL;
+---
+<Layout
+  titulo="Favoritos — VitrinaDemo"
+  descripcion="Los productos que guardaste para verlos después."
+  activo="favoritos"
+>
+  <section class="contenedor">
+    <h1>Favoritos</h1>
+    <Estado
+      tipo="vacio"
+      titulo="Todavía no hay favoritos"
+      mensaje="Guardar productos llega en una próxima versión. Mientras tanto, explora el catálogo."
+    >
+      <Boton href={`${base}catalogo`}>Ver el catálogo</Boton>
+    </Estado>
+  </section>
+</Layout>

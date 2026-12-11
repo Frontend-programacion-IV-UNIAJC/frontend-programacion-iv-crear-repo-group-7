@@ -8,23 +8,23 @@ const base = import.meta.env.BASE_URL;
 const accesos = [
   { texto: "Ofertas", icono: "🏷️", ruta: "ofertas" },
   { texto: "Envío rápido", icono: "🚚", ruta: "catalogo" },
-  { texto: "Electrónica", icono: "🎧", ruta: "catalogo?categoria=laptops" },
-  { texto: "Moda", icono: "👟", ruta: "catalogo?categoria=womens-shoes" },
+  { texto: "Electrónica", icono: "🎧", ruta: "catalogo?categoria=Computación" },
+  { texto: "Moda", icono: "👟", ruta: "catalogo?categoria=Zapatos de mujer" },
 ];
 
 // Mosaico de ofertas (4 tarjetas + "Ver todas"). Las tarjetas reales llegan en la clase 5.
 const ofertas = [
-  { texto: "Smartphone", icono: "📱", ruta: "catalogo?categoria=smartphones" },
-  { texto: "Licuadora", icono: "🥤", ruta: "catalogo?categoria=kitchen-accessories" },
-  { texto: "Auriculares", icono: "🎧", ruta: "catalogo?categoria=mobile-accessories" },
-  { texto: "Zapatillas", icono: "👟", ruta: "catalogo?categoria=womens-shoes" },
+  { texto: "Smartphone", icono: "📱", ruta: "catalogo?categoria=Celulares" },
+  { texto: "Licuadora", icono: "🥤", ruta: "catalogo?categoria=Cocina" },
+  { texto: "Auriculares", icono: "🎧", ruta: "catalogo?categoria=Accesorios de celular" },
+  { texto: "Zapatillas", icono: "👟", ruta: "catalogo?categoria=Zapatos de mujer" },
 ];
 
 const categorias = [
-  { texto: "Celulares", ruta: "catalogo?categoria=smartphones" },
-  { texto: "Hogar", ruta: "catalogo?categoria=home-decoration" },
-  { texto: "Computación", ruta: "catalogo?categoria=laptops" },
-  { texto: "Belleza", ruta: "catalogo?categoria=beauty" },
+  { texto: "Celulares", ruta: "catalogo?categoria=Celulares" },
+  { texto: "Hogar", ruta: "catalogo?categoria=Hogar" },
+  { texto: "Computación", ruta: "catalogo?categoria=Computación" },
+  { texto: "Belleza", ruta: "catalogo?categoria=Belleza" },
 ];
 ---
 <Layout
@@ -106,6 +106,7 @@ const categorias = [
 <style>
   .inicio {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--esp-3);
     padding-top: var(--esp-3);
   }
@@ -175,16 +176,18 @@ const categorias = [
   /* ---- Accesos rapidos ---- */
   .accesos {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--esp-2);
     list-style: none;
     margin: 0;
     padding: 0;
   }
   @media (min-width: 768px) {
-    .accesos { grid-template-columns: repeat(4, 1fr); }
+    .accesos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   .acceso {
+    min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -214,7 +217,7 @@ const categorias = [
   /* ---- Mosaico de ofertas ---- */
   .ofertas {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--esp-2);
     list-style: none;
     margin: 0;
@@ -222,7 +225,7 @@ const categorias = [
   }
   .ofertas__todas { grid-column: 1 / -1; }
   @media (min-width: 768px) {
-    .ofertas { grid-template-columns: repeat(5, 1fr); }
+    .ofertas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .ofertas__todas { grid-column: auto; }
   }
   .oferta {
@@ -263,14 +266,14 @@ const categorias = [
   .categorias__lista {
     flex: 1 1 320px;
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2px;
     list-style: none;
     margin: 0;
     padding: 0;
   }
   @media (min-width: 768px) {
-    .categorias__lista { grid-template-columns: repeat(4, 1fr); }
+    .categorias__lista { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
   .chip {
     display: flex;

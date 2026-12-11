@@ -1,11 +1,15 @@
 ---
 // Filtros.astro
 // Una fila desplazable en el celular; una barra lateral en escritorio.
-// Las categorias se calculan desde los datos reales. Hoy solo se ven:
-// empiezan a filtrar cuando agreguemos JavaScript.
+// Las categorias salen de los datos. Cada boton lleva data-grupo y data-valor:
+// con eso el script del catalogo sabe que filtro cambio el visitante.
+interface Orden {
+  valor: string;
+  texto: string;
+}
 interface Props {
   categorias?: string[];
-  ordenes?: string[];
+  ordenes?: Orden[];
 }
 const { categorias = [], ordenes = [] } = Astro.props;
 ---
@@ -14,9 +18,13 @@ const { categorias = [], ordenes = [] } = Astro.props;
   <div class="filtros__grupo">
     <p class="filtros__titulo">Categoría</p>
     <ul class="filtros__lista">
-      <li><button class="filtro" type="button" aria-pressed="true">Todas</button></li>
+      <li>
+        <button class="filtro" type="button" data-grupo="categoria" data-valor="Todas" aria-pressed="true">Todas</button>
+      </li>
       {categorias.map((c) => (
-        <li><button class="filtro" type="button" aria-pressed="false">{c}</button></li>
+        <li>
+          <button class="filtro" type="button" data-grupo="categoria" data-valor={c} aria-pressed="false">{c}</button>
+        </li>
       ))}
     </ul>
   </div>
@@ -25,7 +33,9 @@ const { categorias = [], ordenes = [] } = Astro.props;
     <p class="filtros__titulo">Ordenar por</p>
     <ul class="filtros__lista">
       {ordenes.map((o, i) => (
-        <li><button class="filtro" type="button" aria-pressed={i === 0 ? "true" : "false"}>{o}</button></li>
+        <li>
+          <button class="filtro" type="button" data-grupo="orden" data-valor={o.valor} aria-pressed={i === 0 ? "true" : "false"}>{o.texto}</button>
+        </li>
       ))}
     </ul>
   </div>
@@ -56,7 +66,7 @@ const { categorias = [], ordenes = [] } = Astro.props;
     overflow-x: auto;
   }
   .filtro {
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 var(--esp-3);
     font: inherit;
     font-size: var(--texto-s);

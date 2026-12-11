@@ -1,25 +1,31 @@
 ---
+// CardGrid.astro
+// Rejilla de tarjetas. Cada <li> lleva data-* con lo que el script del catalogo
+// necesita para buscar, filtrar y ordenar sin volver a pedir datos.
 import Card from "./Card.astro";
 
-const { recetas, mostrar = recetas.length } = Astro.props;
+interface Props {
+  productos?: any[];
+}
+const { productos = [] } = Astro.props;
 
-// Texto en minusculas y sin tildes: asi "Pollo", "pollo" y "POLLO" se encuentran igual.
+// Texto en minusculas y sin tildes: asi "Belleza", "belleza" y "BELLEZA" se encuentran igual.
 const normalizar = (texto: string) =>
-  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 ---
 
 <ul class="rejilla">
-  {recetas.map((receta: any, i: number) => (
+  {productos.map((p) => (
     <li
-      hidden={i >= mostrar}
-      data-id={receta.id}
-      data-categoria={receta.categoria}
-      data-dificultad={receta.dificultad}
+      data-id={p.id}
+      data-categoria={p.categoria}
+      data-precio={p.precioFinal}
+      data-popularidad={p.calificacion ?? 0}
       data-buscar={normalizar(
-        [receta.nombre, receta.categoria, receta.area, ...(receta.ingredientes ?? [])].join(" ")
+        [p.titulo, p.categoria, p.marca, ...(p.etiquetas ?? [])].join(" ")
       )}
     >
-      <Card receta={receta} />
+      <Card producto={p} />
     </li>
   ))}
 </ul>
@@ -27,9 +33,9 @@ const normalizar = (texto: string) =>
 <style>
   .rejilla {
     display: grid;
-    /* Caben tantas columnas de 260 px como permita el ancho. auto-fill (no auto-fit): si el
-       JavaScript deja una sola tarjeta visible, conserva su ancho y no ocupa toda la fila */
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    /* Caben tantas columnas de 240 px como permita el ancho. auto-fill (no auto-fit): si el
+       filtro deja una sola tarjeta visible, conserva su ancho y no ocupa toda la fila */
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: var(--esp-4);
     list-style: none;
     margin: 0;

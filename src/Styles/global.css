@@ -56,17 +56,17 @@ p {
     margin: 0 0 var(--esp-3);
 }
 a{
-    color: var(--color-marca);
+    color: var(--color-marca-oscuro);
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
 }
 a:hover{
-    color: var(--color-marca-oscuro);
+    color: var(--color-texto);
 }
 
 /* foco del teclado nunca se elimina se hace visible */
 :focus-visible{
-    outline: 3px solid var(--color-marca);
+    outline: 3px solid var(--color-marca-oscuro);
     outline-offset: 2px;
     border-radius: var(--radio-s);
 }

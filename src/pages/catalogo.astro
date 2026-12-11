@@ -4,8 +4,8 @@ import Filtros from "../Components/catalogo/Filtros.astro";
 import BarraDeBusqueda from "../Components/catalogo/BarraDeBusqueda.astro";
 import CardGrid from "../Components/catalogo/CardGrid.astro";
 import Paginacion from "../Components/catalogo/Paginacion.astro";
-import Estado  from "../Components/ui/Estado.astro";
-import Boton  from "../Components/ui/Boton.astro";
+import Estado from "../Components/ui/Estado.astro";
+import Boton from "../Components/ui/Boton.astro";
 import { obtenerProductos } from "../services/api.js";
 
 // Datos reales (o de prueba si la API falla)
@@ -13,9 +13,14 @@ const productos = await obtenerProductos();
 
 // Las opciones de los filtros salen de los datos, no se escriben a mano
 const categorias = [...new Set(productos.map((p) => p.categoria))];
-const ordenes = ["Popularidad", "Precio: menor a mayor", "Precio: mayor a menor"];
+const ordenes = [
+  { valor: "popularidad", texto: "Popularidad" },
+  { valor: "precio-asc", texto: "Precio: menor a mayor" },
+  { valor: "precio-desc", texto: "Precio: mayor a menor" },
+];
 
-const POR_PAGINA = 12;
+// Cuantas tarjetas caben en cada pagina. El script la lee de data-por-pagina.
+const POR_PAGINA = 6;
 const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
 ---
 <Layout
@@ -35,9 +40,21 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
     <div class="catalogo__cuerpo">
       <Filtros categorias={categorias} ordenes={ordenes} />
 
-      <section aria-label="Productos">
-        <p class="catalogo__conteo">{productos.length} productos</p>
+      <section id="productos" aria-label="Productos" data-por-pagina={POR_PAGINA}>
+        <p class="catalogo__conteo" id="conteo" aria-live="polite">{productos.length} productos</p>
+
         <CardGrid productos={productos} />
+
+        <div id="sin-resultados" hidden>
+          <Estado
+            tipo="vacio"
+            titulo="No encontramos productos"
+            mensaje="Prueba con otra palabra o quita algún filtro."
+          >
+            <Boton id="limpiar">Quitar filtros</Boton>
+          </Estado>
+        </div>
+
         <Paginacion actual={1} total={totalPaginas} />
       </section>
     </div>
@@ -49,60 +66,136 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
   // Lo de arriba (entre las rayas ---) ya corrio en el build y no existe en el navegador.
 
   // 1. Buscar en la pagina los elementos que vamos a usar
-  const campo = document.querySelector("#buscar");
-  const items = [...document.querySelectorAll(".rejilla > li")];
+  const campo = document.querySelector<HTMLInputElement>("#buscar");
+  const seccion = document.querySelector<HTMLElement>("#productos");
+  const lista = document.querySelector<HTMLUListElement>(".rejilla");
+  const items = lista ? [...lista.querySelectorAll<HTMLLIElement>(":scope > li")] : [];
+  const conteo = document.querySelector<HTMLElement>("#conteo");
+  const vacio = document.querySelector<HTMLElement>("#sin-resultados");
+  const nav = document.querySelector<HTMLElement>("#paginacion");
+  const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(".filtro");
+  const POR_PAGINA = Number(seccion?.dataset.porPagina ?? 6);
 
   // 2. El estado: lo que eligio el visitante. Todo lo que se ve sale de aqui.
-  const estado = {
-    texto: "",
-    categoria: "Todas",
-    dificultad: "Todas",
-    pagina: 1,
-  };
+  type Grupo = "categoria" | "orden";
+  const estado = { texto: "", categoria: "Todas", orden: "popularidad", pagina: 1 };
 
   // 3. Minusculas y sin tildes, igual que data-buscar en CardGrid
   function normalizar(texto: string) {
-    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   }
 
-  // 4. ¿Esta receta cumple con TODO lo que eligio el visitante?
-  function cumple(item: any) {
-    const { buscar, categoria, dificultad } = item.dataset;
+  // 4. ¿Este producto cumple con TODO lo que eligio el visitante?
+  function cumple(item: HTMLLIElement) {
+    const { buscar = "", categoria = "" } = item.dataset;
     const porTexto = buscar.includes(estado.texto);
     const porCategoria = estado.categoria === "Todas" || categoria === estado.categoria;
-    const porDificultad = estado.dificultad === "Todas" || dificultad === estado.dificultad;
-    return porTexto && porCategoria && porDificultad;
+    return porTexto && porCategoria;
   }
 
-  // 5. Dibujar: decide que se ve a partir del estado (primera version: sin paginas)
-  function mostrar() {
-    items.forEach((item) => {
-      (item as HTMLElement).hidden = !cumple(item);
+  // 5. Orden: por popularidad (calificacion) o por precio
+  function comparar(a: HTMLLIElement, b: HTMLLIElement) {
+    const precio = (x: HTMLLIElement) => Number(x.dataset.precio);
+    const popularidad = (x: HTMLLIElement) => Number(x.dataset.popularidad);
+    if (estado.orden === "precio-asc") return precio(a) - precio(b);
+    if (estado.orden === "precio-desc") return precio(b) - precio(a);
+    return popularidad(b) - popularidad(a);
+  }
+
+  // 6. Marcar con aria-pressed el boton elegido de un grupo y apagar los demas
+  function marcar(grupo: Grupo, valor: string) {
+    estado[grupo] = valor;
+    botonesFiltro.forEach((b) => {
+      if (b.dataset.grupo === grupo) {
+        b.setAttribute("aria-pressed", String(b.dataset.valor === valor));
+      }
     });
   }
 
-  // 6. Escuchar al visitante: cada evento cambia el estado y vuelve a dibujar
+  // 7. Dibujar: decide que se ve a partir del estado
+  function mostrar() {
+    const visibles = items.filter(cumple).sort(comparar);
+    const totalPaginas = Math.max(1, Math.ceil(visibles.length / POR_PAGINA));
+    estado.pagina = Math.min(estado.pagina, totalPaginas);
+
+    const desde = (estado.pagina - 1) * POR_PAGINA;
+    const enPagina = new Set(visibles.slice(desde, desde + POR_PAGINA));
+
+    items.forEach((item) => {
+      item.hidden = !enPagina.has(item);
+    });
+    // Reinsertar en el orden elegido: asi el orden tambien lo ve quien navega con teclado
+    visibles.forEach((item) => lista?.append(item));
+
+    if (conteo) {
+      conteo.textContent = `${visibles.length} ${visibles.length === 1 ? "producto" : "productos"}`;
+    }
+    if (vacio) vacio.hidden = visibles.length > 0;
+
+    if (nav) {
+      nav.hidden = totalPaginas <= 1;
+      nav.querySelectorAll<HTMLButtonElement>("[data-pagina]").forEach((b) => {
+        const n = Number(b.dataset.pagina);
+        (b.parentElement as HTMLElement).hidden = n > totalPaginas;
+        if (n === estado.pagina) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+      const anterior = nav.querySelector<HTMLButtonElement>('[data-accion="anterior"]');
+      const siguiente = nav.querySelector<HTMLButtonElement>('[data-accion="siguiente"]');
+      if (anterior) anterior.disabled = estado.pagina === 1;
+      if (siguiente) siguiente.disabled = estado.pagina === totalPaginas;
+    }
+  }
+
+  // 8. Escuchar al visitante: cada evento cambia el estado y vuelve a dibujar
   campo?.addEventListener("input", () => {
-    estado.texto = normalizar((campo as  HTMLInputElement).value);
+    estado.texto = normalizar(campo.value);
     estado.pagina = 1; // un filtro nuevo siempre empieza en la pagina 1
     mostrar();
   });
-const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(".filtro");
 
-botonesFiltro.forEach((boton) => {
-  boton.addEventListener("click", () => {
-    // grupo solo puede ser "categoria" o "dificultad": las dos llaves del estado que filtran
-    const grupo = boton.dataset.grupo as "categoria" | "dificultad";
-    const valor = boton.dataset.valor ?? "Todas";
-    estado[grupo] = valor;
-    estado.pagina = 1;
-    // Solo un boton presionado por grupo
-    document.querySelectorAll(`.filtro[data-grupo="${grupo}"]`).forEach((b) => {
-      b.setAttribute("aria-pressed", String(b === boton));
+  botonesFiltro.forEach((boton) => {
+    boton.addEventListener("click", () => {
+      marcar(boton.dataset.grupo as Grupo, boton.dataset.valor ?? "Todas");
+      estado.pagina = 1;
+      mostrar();
     });
+  });
+
+  nav?.addEventListener("click", (e) => {
+    const boton = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
+    if (!boton || boton.disabled) return;
+    if (boton.dataset.pagina) estado.pagina = Number(boton.dataset.pagina);
+    if (boton.dataset.accion === "anterior") estado.pagina -= 1;
+    if (boton.dataset.accion === "siguiente") estado.pagina += 1;
+    mostrar();
+    seccion?.scrollIntoView({ block: "start" });
+  });
+
+  document.querySelector("#limpiar")?.addEventListener("click", () => {
+    if (campo) campo.value = "";
+    estado.texto = "";
+    marcar("categoria", "Todas");
+    marcar("orden", "popularidad");
+    estado.pagina = 1;
     mostrar();
   });
-});
+
+  // 9. Si el visitante llego desde la portada con ?q=... o ?categoria=..., aplicarlo
+  const params = new URLSearchParams(location.search);
+  const q = params.get("q");
+  if (q && campo) {
+    campo.value = q;
+    estado.texto = normalizar(q);
+  }
+  const cat = params.get("categoria");
+  if (cat) {
+    const coincide = [...botonesFiltro].find(
+      (b) => b.dataset.grupo === "categoria" && normalizar(b.dataset.valor ?? "") === normalizar(cat)
+    );
+    if (coincide) marcar("categoria", coincide.dataset.valor ?? "Todas");
+  }
+
   mostrar();
 </script>
 
