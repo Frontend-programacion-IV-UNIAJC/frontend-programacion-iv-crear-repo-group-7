@@ -1,8 +1,13 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import CardGrid from "../Components/catalogo/CardGrid.astro";
 import Estado from "../Components/ui/Estado.astro";
 import Boton from "../Components/ui/Boton.astro";
+import { obtenerProductos } from "../services/api.js";
 
+// En el build no sabemos que guardo cada visitante: eso vive en SU navegador.
+// Por eso se dibujan todos los productos escondidos (mostrar={0}) y el JavaScript muestra los suyos.
+const productos = await obtenerProductos();
 const base = import.meta.env.BASE_URL;
 ---
 <Layout
@@ -11,13 +16,72 @@ const base = import.meta.env.BASE_URL;
   activo="favoritos"
 >
   <section class="contenedor">
-    <h1>Favoritos</h1>
-    <Estado
-      tipo="vacio"
-      titulo="Todavía no hay favoritos"
-      mensaje="Guardar productos llega en una próxima versión. Mientras tanto, explora el catálogo."
-    >
-      <Boton href={`${base}catalogo`}>Ver el catálogo</Boton>
-    </Estado>
+    <h1>Tus favoritos</h1>
+    <p class="entrada">Lo que guardes aquí queda en este navegador. No necesitas crear una cuenta.</p>
+
+    <p class="favoritos__conteo" role="status" id="favoritos-conteo"></p>
+
+    <CardGrid productos={productos} mostrar={0} />
+
+    <div id="sin-favoritos" hidden>
+      <Estado
+        tipo="vacio"
+        titulo="Todavía no guardas productos"
+        mensaje="Toca el corazón de un producto en el catálogo y aparecerá aquí."
+      >
+        <Boton href={`${base}catalogo`}>Ir al catálogo</Boton>
+      </Estado>
+    </div>
+
+    <noscript>
+      <p class="favoritos__aviso">Para ver tus favoritos, activa JavaScript en tu navegador.</p>
+    </noscript>
   </section>
 </Layout>
+
+<script>
+  import { leerFavoritos } from "../scripts/favoritos.js";
+
+  const items = [...document.querySelectorAll<HTMLLIElement>(".rejilla > li")];
+  const conteo = document.querySelector<HTMLElement>("#favoritos-conteo")!;
+  const sinFavoritos = document.querySelector<HTMLElement>("#sin-favoritos")!;
+
+  function mostrar() {
+    const ids = leerFavoritos();
+    items.forEach((item) => {
+      item.hidden = !ids.includes(item.dataset.id ?? "");
+    });
+
+    // Se cuentan las tarjetas visibles, no los id: un id viejo puede no existir ya en la API
+    const visibles = items.filter((item) => !item.hidden).length;
+    conteo.textContent = visibles === 1 ? "1 producto guardado" : `${visibles} productos guardados`;
+    conteo.hidden = visibles === 0;
+    sinFavoritos.hidden = visibles > 0;
+  }
+
+  mostrar();
+
+  // Si el visitante quita un corazon aqui mismo, la tarjeta desaparece sin recargar
+  document.addEventListener("favoritos:cambio", mostrar);
+</script>
+
+<style>
+  .entrada {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+  }
+  .favoritos__conteo {
+    margin: var(--esp-4) 0 var(--esp-3);
+    font-size: var(--texto-s);
+    font-weight: 600;
+    color: var(--color-texto-suave);
+  }
+  .favoritos__aviso {
+    margin-top: var(--esp-5);
+    padding: var(--esp-5) var(--esp-4);
+    border: 2px dashed var(--color-borde-fuerte);
+    border-radius: var(--radio-m);
+    color: var(--color-texto-suave);
+    text-align: center;
+  }
+</style>

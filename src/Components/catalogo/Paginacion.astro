@@ -11,7 +11,7 @@ const paginas = Array.from({ length: total }, (_, i: number) => i + 1);
 ---
 
 <nav class="paginacion" id="paginacion" aria-label="Páginas del catálogo" hidden={total <= 1}>
-  <button class="paginacion__boton" type="button" data-accion="anterior" disabled={actual === 1}>Anterior</button>
+  <button class="paginacion__boton" type="button" data-ir="anterior" disabled={actual === 1}>Anterior</button>
   <ol class="paginacion__lista">
     {paginas.map((n) => (
       <li>
@@ -27,7 +27,7 @@ const paginas = Array.from({ length: total }, (_, i: number) => i + 1);
       </li>
     ))}
   </ol>
-  <button class="paginacion__boton" type="button" data-accion="siguiente" disabled={actual === total}>Siguiente</button>
+  <button class="paginacion__boton" type="button" data-ir="siguiente" disabled={actual === total}>Siguiente</button>
 </nav>
 
 <style>

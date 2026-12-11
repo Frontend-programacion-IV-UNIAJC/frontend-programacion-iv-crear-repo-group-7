@@ -23,6 +23,7 @@ const usd = (n) =>
       type="button"
       aria-label={`Guardar ${titulo} en favoritos`}
       aria-pressed="false"
+      data-id={id}
     >
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8.8a5.5 5.5 0 0 0 0-7.8Z" />
@@ -41,6 +42,27 @@ const usd = (n) =>
     </div>
   </div>
 </article>
+
+<script>
+  // Astro incluye este script UNA sola vez por pagina, aunque haya muchas tarjetas.
+  // Por eso busca TODOS los corazones de la pagina.
+  import { leerFavoritos, alternarFavorito } from "../../scripts/favoritos.js";
+
+  const guardados = leerFavoritos();
+
+  document.querySelectorAll<HTMLButtonElement>(".tarjeta__favorito").forEach((boton) => {
+    const id = boton.dataset.id ?? ""; // ?? "": si faltara el data-id, usa texto vacio
+
+    // Al cargar: pintar los que ya estaban guardados
+    boton.setAttribute("aria-pressed", String(guardados.includes(id)));
+
+    // Al hacer clic: guardar o quitar, y actualizar el boton
+    boton.addEventListener("click", () => {
+      const guardada = alternarFavorito(id);
+      boton.setAttribute("aria-pressed", String(guardada));
+    });
+  });
+</script>
 
 <style>
   .tarjeta {
@@ -94,6 +116,14 @@ const usd = (n) =>
     cursor: pointer;
   }
   .tarjeta__favorito:hover { color: var(--color-marca-oscuro); }
+  /* Guardado: el corazon se rellena. El estado lo dice aria-pressed, no una clase. */
+  .tarjeta__favorito[aria-pressed="true"] {
+    color: var(--color-marca-oscuro);
+    border-color: var(--color-marca-oscuro);
+  }
+  .tarjeta__favorito[aria-pressed="true"] svg {
+    fill: currentColor;
+  }
   .tarjeta__cuerpo {
     display: flex;
     flex-direction: column;

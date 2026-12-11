@@ -6,17 +6,19 @@ import Card from "./Card.astro";
 
 interface Props {
   productos?: any[];
+  mostrar?: number; // cuantas tarjetas se ven al inicio (las demas llegan con hidden)
 }
-const { productos = [] } = Astro.props;
+const { productos = [], mostrar = productos.length } = Astro.props;
 
 // Texto en minusculas y sin tildes: asi "Belleza", "belleza" y "BELLEZA" se encuentran igual.
 const normalizar = (texto: string) =>
-  texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 ---
 
 <ul class="rejilla">
-  {productos.map((p) => (
+  {productos.map((p, i) => (
     <li
+      hidden={i >= mostrar}
       data-id={p.id}
       data-categoria={p.categoria}
       data-precio={p.precioFinal}

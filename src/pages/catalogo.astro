@@ -40,10 +40,13 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
     <div class="catalogo__cuerpo">
       <Filtros categorias={categorias} ordenes={ordenes} />
 
-      <section id="productos" aria-label="Productos" data-por-pagina={POR_PAGINA}>
-        <p class="catalogo__conteo" id="conteo" aria-live="polite">{productos.length} productos</p>
+      <section id="productos" class="catalogo__resultados" aria-label="Productos" data-por-pagina={POR_PAGINA}>
+        <p class="catalogo__conteo" role="status">
+          <strong id="conteo-numero">{productos.length}</strong>{" "}
+          <span id="conteo-texto">productos encontrados</span>
+        </p>
 
-        <CardGrid productos={productos} />
+        <CardGrid productos={productos} mostrar={POR_PAGINA} />
 
         <div id="sin-resultados" hidden>
           <Estado
@@ -70,7 +73,8 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
   const seccion = document.querySelector<HTMLElement>("#productos");
   const lista = document.querySelector<HTMLUListElement>(".rejilla");
   const items = lista ? [...lista.querySelectorAll<HTMLLIElement>(":scope > li")] : [];
-  const conteo = document.querySelector<HTMLElement>("#conteo");
+  const conteoNumero = document.querySelector<HTMLElement>("#conteo-numero");
+  const conteoTexto = document.querySelector<HTMLElement>("#conteo-texto");
   const vacio = document.querySelector<HTMLElement>("#sin-resultados");
   const nav = document.querySelector<HTMLElement>("#paginacion");
   const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(".filtro");
@@ -82,7 +86,7 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
 
   // 3. Minusculas y sin tildes, igual que data-buscar en CardGrid
   function normalizar(texto: string) {
-    return texto.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+    return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   }
 
   // 4. ¿Este producto cumple con TODO lo que eligio el visitante?
@@ -127,8 +131,10 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
     // Reinsertar en el orden elegido: asi el orden tambien lo ve quien navega con teclado
     visibles.forEach((item) => lista?.append(item));
 
-    if (conteo) {
-      conteo.textContent = `${visibles.length} ${visibles.length === 1 ? "producto" : "productos"}`;
+    // Conteo (role="status": el lector de pantalla lo anuncia)
+    if (conteoNumero) conteoNumero.textContent = String(visibles.length);
+    if (conteoTexto) {
+      conteoTexto.textContent = visibles.length === 1 ? "producto encontrado" : "productos encontrados";
     }
     if (vacio) vacio.hidden = visibles.length > 0;
 
@@ -140,8 +146,8 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
         if (n === estado.pagina) b.setAttribute("aria-current", "page");
         else b.removeAttribute("aria-current");
       });
-      const anterior = nav.querySelector<HTMLButtonElement>('[data-accion="anterior"]');
-      const siguiente = nav.querySelector<HTMLButtonElement>('[data-accion="siguiente"]');
+      const anterior = nav.querySelector<HTMLButtonElement>('[data-ir="anterior"]');
+      const siguiente = nav.querySelector<HTMLButtonElement>('[data-ir="siguiente"]');
       if (anterior) anterior.disabled = estado.pagina === 1;
       if (siguiente) siguiente.disabled = estado.pagina === totalPaginas;
     }
@@ -166,10 +172,10 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
     const boton = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
     if (!boton || boton.disabled) return;
     if (boton.dataset.pagina) estado.pagina = Number(boton.dataset.pagina);
-    if (boton.dataset.accion === "anterior") estado.pagina -= 1;
-    if (boton.dataset.accion === "siguiente") estado.pagina += 1;
+    if (boton.dataset.ir === "anterior") estado.pagina -= 1;
+    if (boton.dataset.ir === "siguiente") estado.pagina += 1;
     mostrar();
-    seccion?.scrollIntoView({ block: "start" });
+    seccion?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   document.querySelector("#limpiar")?.addEventListener("click", () => {
@@ -179,6 +185,7 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
     marcar("orden", "popularidad");
     estado.pagina = 1;
     mostrar();
+    campo?.focus(); // el boton desaparece: el foco vuelve al buscador
   });
 
   // 9. Si el visitante llego desde la portada con ?q=... o ?categoria=..., aplicarlo
