@@ -16,7 +16,7 @@ Quien compra por internet suele abrir cinco pestañas para comparar productos. V
 
 | Integrante | Usuario de GitHub | Qué hizo |
 |---|---|---|
-| Yerik Zambrano | `Yerik_Zambrano` | _completar_ |
+| Yerik Zambrano | `Yerik_Zambrano` | _completar_ git switch main|
 | Juan Manuel Toro Morales | `jmtororx` | _completar_ |
 
 ## 3. Pantallas
@@ -145,25 +145,8 @@ npm run deploy    # astro build + gh-pages -d dist --dotfiles; debe terminar con
 - Los controles táctiles miden al menos 44 px y los colores salen de `variables.css`.
 - `prefers-reduced-motion`: el aro de carga y el esqueleto dejan de animarse.
 
-## 10. Rendimiento
 
-- Las imágenes tienen `width` y `height`; las 3 primeras tarjetas cargan de inmediato (`loading="eager"`) y las demás con `loading="lazy"`.
-- CSS propio, sin Bootstrap ni Tailwind; el JavaScript se carga por página y solo donde hace falta.
-- No hay salto de diseño: el estado de carga y el esqueleto reservan el espacio.
-
-Resultados de Lighthouse en modo móvil, medidos sobre la página publicada (informes en `docs/evidencias/lighthouse/`):
-
-| Página | Rendimiento | Accesibilidad | Mejores prácticas | SEO |
-|---|---|---|---|---|
-| Inicio | _medir_ | _medir_ | _medir_ | _medir_ |
-| Catálogo | _medir_ | _medir_ | _medir_ | _medir_ |
-| Detalle | _medir_ | _medir_ | _medir_ | _medir_ |
-| Ofertas | _medir_ | _medir_ | _medir_ | _medir_ |
-| Favoritos | _medir_ | _medir_ | _medir_ | _medir_ |
-| Contacto | _medir_ | _medir_ | _medir_ | _medir_ |
-| Acerca de | _medir_ | _medir_ | _medir_ | _medir_ |
-
-## 11. Decisiones de diseño
+## 10. Decisiones de diseño
 
 - **Móvil primero:** se diseña desde 320 px y las columnas aparecen con `@media (min-width: …)`.
 - **Colores del mockup en variables:** lavanda para barras y tarjetas, azul celeste de fondo y un morado más oscuro para botones y enlaces (con contraste suficiente). No se pone texto blanco sobre el lavanda.
@@ -171,7 +154,7 @@ Resultados de Lighthouse en modo móvil, medidos sobre la página publicada (inf
 - **Estado en atributos:** lo que está presionado o guardado se dice con `aria-pressed` y se pinta con ese mismo atributo.
 - **Sin iniciar sesión:** el mockup trae pantallas de usuario y carrito que quedan fuera de esta versión.
 
-## 12. Créditos
+## 11. Créditos
 
 - Datos e imágenes: [DummyJSON](https://dummyjson.com), API pública y gratuita.
 - Mockups y wireframes: el equipo, en `docs/03-wireframe/` y `docs/04-mockup/`.
