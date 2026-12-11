@@ -1,32 +1,130 @@
 ---
 // Estado.astro
-// Mensaje cuando no hay contenido: "vacio" | "error" | "cargando".
-// El contenido del slot son las salidas (botones).
+// Los tres estados del mockup: "vacio" (no se encontro nada), "error" (algo fallo)
+// y "cargando" (se esta esperando). El contenido del slot son las salidas (botones).
+interface Props {
+  tipo?: "vacio" | "error" | "cargando";
+  titulo?: string;
+  mensaje?: string;
+}
 const { tipo = "vacio", titulo, mensaje } = Astro.props;
+
+const mensajes = {
+  vacio: "No se encontró el producto",
+  error: "Se encontró un error al procesar tu solicitud",
+  cargando: "",
+};
+const tituloFinal = titulo ?? (tipo === "cargando" ? "Cargando" : "Lo sentimos");
+const texto = mensaje ?? mensajes[tipo];
 const rol = tipo === "error" ? "alert" : "status";
 ---
-<div class={`estado estado--${tipo}`} role={rol}>
-  <h2 class="estado__titulo">{titulo}</h2>
-  {mensaje && <p class="estado__mensaje">{mensaje}</p>}
-  <div class="estado__acciones"><slot /></div>
-</div>
+{tipo === "cargando" ? (
+  <div class="estado estado--cargando" role="status" aria-busy="true">
+    <span class="estado__anillo" aria-hidden="true">
+      <span class="estado__logo">V</span>
+    </span>
+    <span class="solo-lectores">{tituloFinal}…</span>
+  </div>
+) : (
+  <div class={`estado estado--${tipo}`} role={rol}>
+    <h2 class="estado__titulo">{tituloFinal}</h2>
+
+    {tipo === "error" ? (
+      <svg class="estado__icono" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 4v10" />
+        <circle cx="12" cy="19.5" r="0.5" />
+      </svg>
+    ) : (
+      <svg class="estado__icono" viewBox="0 0 24 24" width="48" height="48" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2.5 3 7.5l9 5 9-5Z" />
+        <path d="M3 9.2v7.3l8.2 4.6v-7.3Z" />
+        <path d="M21 9.2v7.3l-8.2 4.6v-7.3Z" />
+      </svg>
+    )}
+
+    {texto && <p class="estado__mensaje">{texto}</p>}
+    <span class="estado__logo" aria-hidden="true">V</span>
+    <div class="estado__acciones"><slot /></div>
+  </div>
+)}
+
+<script>
+  // "Volver atras": regresa a la pagina anterior; si no hay (se abrio el enlace directo),
+  // sigue el href del boton.
+  document.querySelectorAll<HTMLElement>("[data-volver]").forEach((boton) => {
+    boton.addEventListener("click", (evento) => {
+      if (history.length > 1) {
+        evento.preventDefault();
+        history.back();
+      }
+    });
+  });
+</script>
 
 <style>
   .estado {
     display: grid;
     justify-items: center;
-    gap: var(--esp-2);
-    padding: var(--esp-6) var(--esp-4);
-    background: var(--color-superficie);
-    border: 2px dashed var(--color-borde-fuerte);
-    border-radius: var(--radio-m);
+    gap: var(--esp-4);
+    width: min(100%, 420px);
+    margin-inline: auto;
+    padding: var(--esp-5) var(--esp-4);
+    background: var(--color-marca);
+    border: 1px solid var(--color-texto);
     text-align: center;
   }
-  .estado--error {
-    background: var(--color-error-suave);
-    border-color: var(--color-error);
-  }
   .estado__titulo { margin: 0; font-size: var(--texto-l); }
-  .estado__mensaje { margin: 0; max-width: 46ch; color: var(--color-texto-suave); }
+  .estado__icono { color: var(--color-texto); }
+  .estado__mensaje { margin: 0; max-width: 34ch; font-weight: 700; }
+  .estado__logo {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    background: #1b78c2;
+    color: #ffffff;
+    font-size: 1.75rem;
+    font-weight: 800;
+    font-style: italic;
+  }
   .estado__acciones { margin-top: var(--esp-2); }
+  /* El boton principal de los estados es negro, como en el mockup */
+  .estado__acciones :global(.boton--primario) {
+    background: var(--color-texto);
+    border-color: var(--color-texto);
+    color: #ffffff;
+  }
+  .estado__acciones :global(.boton--primario:hover) {
+    background: var(--color-marca-oscuro);
+    border-color: var(--color-marca-oscuro);
+  }
+
+  /* Cargando: el logo dentro de un aro que gira, sin tarjeta */
+  .estado--cargando {
+    background: transparent;
+    border: 0;
+    padding: var(--esp-6) var(--esp-4);
+  }
+  .estado__anillo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 140px;
+    height: 140px;
+  }
+  .estado__anillo::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--color-texto);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: girar 1s linear infinite;
+  }
+  .estado__anillo .estado__logo { width: 72px; height: 72px; font-size: 2.5rem; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .estado__anillo::before { animation: none; }
+  }
 </style>

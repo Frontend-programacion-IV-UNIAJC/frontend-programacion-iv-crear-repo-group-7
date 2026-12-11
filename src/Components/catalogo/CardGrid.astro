@@ -27,7 +27,7 @@ const normalizar = (texto: string) =>
         [p.titulo, p.categoria, p.marca, ...(p.etiquetas ?? [])].join(" ")
       )}
     >
-      <Card producto={p} />
+      <Card producto={p} prioridad={i < Math.min(3, mostrar)} />
     </li>
   ))}
 </ul>

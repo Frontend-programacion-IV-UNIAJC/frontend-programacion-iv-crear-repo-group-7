@@ -2,6 +2,9 @@
 // Etiqueta.astro
 // Pildora de metadato: categoria, descuento, calificacion.
 // tono: "neutro" | "marca" | "oferta"
+interface Props {
+  tono?: "neutro" | "marca" | "oferta";
+}
 const { tono = "neutro" } = Astro.props;
 ---
 <span class={`etiqueta etiqueta--${tono}`}><slot /></span>

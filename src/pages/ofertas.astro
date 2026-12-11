@@ -1,29 +1,46 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import CardGrid from "../Components/catalogo/CardGrid.astro";
+import Estado from "../Components/ui/Estado.astro";
+import Boton from "../Components/ui/Boton.astro";
+import { obtenerProductos } from "../services/api.js";
+
+// Solo los productos con descuento, de mayor a menor descuento
+const productos = await obtenerProductos();
+const ofertas = productos
+  .filter((p) => p.descuento > 0)
+  .sort((a, b) => b.descuento - a.descuento);
+const base = import.meta.env.BASE_URL;
 ---
 <Layout
   titulo="Ofertas — VitrinaDemo"
   descripcion="Productos con descuento, con el precio y la calificación a la vista."
   activo="ofertas"
 >
-  <section class="contenedor">
+  <section class="contenedor ofertas">
     <h1>Ofertas imperdibles</h1>
     <p class="entrada">Productos con descuento, ordenados para que compares rápido.</p>
-    <div class="pendiente">Se construye en la clase 5.</div>
+
+    {ofertas.length > 0 ? (
+      <>
+        <p class="ofertas__conteo" role="status">
+          <strong>{ofertas.length}</strong>{" "}
+          {ofertas.length === 1 ? "producto con descuento" : "productos con descuento"}
+        </p>
+        <h2 class="solo-lectores">Productos con descuento</h2>
+        <CardGrid productos={ofertas} />
+      </>
+    ) : (
+      <Estado tipo="vacio" mensaje="Hoy no hay productos con descuento">
+        <Boton href={`${base}catalogo`}>Ver el catálogo</Boton>
+      </Estado>
+    )}
   </section>
 </Layout>
 
 <style>
-  .entrada {
-    max-width: var(--ancho-lectura);
-    color: var(--color-texto-suave);
-  }
-  .pendiente {
-    margin-top: var(--esp-5);
-    padding: var(--esp-6) var(--esp-4);
-    border: 2px dashed var(--color-texto-tenue);
-    border-radius: var(--radio-m);
-    color: var(--color-texto);
-    text-align: center;
-  }
+  .ofertas { display: grid; gap: var(--esp-3); }
+  .ofertas h1 { margin: 0; }
+  .entrada { margin: 0; max-width: var(--ancho-lectura); color: var(--color-texto-suave); }
+  .ofertas__conteo { margin: 0; }
 </style>

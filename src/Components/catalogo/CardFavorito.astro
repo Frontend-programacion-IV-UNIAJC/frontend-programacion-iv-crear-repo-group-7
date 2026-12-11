@@ -1,0 +1,185 @@
+---
+// CardFavorito.astro
+// Tarjeta horizontal de la lista de deseados: imagen a la izquierda; titulo, precio,
+// calificacion y "Anadir al carrito" a la derecha. Lo recibe todo por props.
+interface Props {
+  producto: any;
+}
+const { producto } = Astro.props;
+const { id, titulo, imagen, precio, descuento, precioFinal, calificacion } = producto;
+const base = import.meta.env.BASE_URL;
+const src = imagen.startsWith("http") ? imagen : `${base}${imagen}`;
+
+const usd = (n: number) =>
+  new Intl.NumberFormat("es-CO", { style: "currency", currency: "USD" }).format(n);
+
+const llenas = Math.max(0, Math.min(5, Math.round(calificacion ?? 0)));
+const estrellas = "★".repeat(llenas) + "☆".repeat(5 - llenas);
+---
+
+<article class="fav">
+  <img class="fav__imagen" src={src} alt="" width="170" height="170" loading="lazy" />
+
+  <div class="fav__cuerpo">
+    <h2 class="fav__titulo">
+      <a href={`${base}catalogo/${id}`}>{titulo}</a>
+    </h2>
+
+    <p class="fav__precio">
+      {descuento > 0 && <s class="fav__antes">{usd(precio)}</s>}
+      <span class="fav__ahora">{usd(precioFinal)}</span>
+      {descuento > 0 && <span class="fav__descuento">-{descuento}%</span>}
+    </p>
+
+    <div class="fav__pie">
+      <p class="fav__calificacion">
+        Calificación
+        {calificacion != null ? (
+          <span class="fav__estrellas" role="img" aria-label={`${calificacion.toFixed(1)} de 5 estrellas`}>{estrellas}</span>
+        ) : (
+          <span class="fav__estrellas">Sin calificar</span>
+        )}
+      </p>
+      <button class="fav__carrito" type="button" aria-pressed="false" data-id={id}>
+        Añadir al carrito
+      </button>
+    </div>
+  </div>
+
+  <button
+    class="fav__quitar"
+    type="button"
+    aria-pressed="true"
+    aria-label={`Quitar ${titulo} de favoritos`}
+    data-id={id}
+  >
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8.8a5.5 5.5 0 0 0 0-7.8Z" />
+    </svg>
+  </button>
+</article>
+
+<script>
+  // Astro incluye este script UNA sola vez por pagina, aunque haya muchas tarjetas.
+  import { alternarFavorito } from "../../scripts/favoritos.js";
+  import { leerCarrito, alternarCarrito } from "../../scripts/carrito.js";
+
+  const enCarrito = leerCarrito();
+
+  document.querySelectorAll<HTMLButtonElement>(".fav__carrito").forEach((boton) => {
+    const id = boton.dataset.id ?? "";
+    boton.setAttribute("aria-pressed", String(enCarrito.includes(id)));
+    boton.addEventListener("click", () => {
+      boton.setAttribute("aria-pressed", String(alternarCarrito(id)));
+    });
+  });
+
+  // El corazon de esta tarjeta solo quita: la pagina de favoritos escucha "favoritos:cambio"
+  document.querySelectorAll<HTMLButtonElement>(".fav__quitar").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      alternarFavorito(boton.dataset.id ?? "");
+    });
+  });
+</script>
+
+<style>
+  .fav {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    background: var(--color-marca);
+    border: 1px solid var(--color-texto);
+    border-radius: var(--radio-s);
+    overflow: hidden;
+  }
+  .fav__imagen {
+    flex: none;
+    width: clamp(110px, 28vw, 170px);
+    aspect-ratio: 1;
+    height: auto;
+    object-fit: contain;
+    background: var(--color-superficie);
+    border-right: 1px solid var(--color-texto);
+  }
+  .fav__cuerpo {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+    padding: var(--esp-3);
+  }
+  .fav__titulo {
+    margin: 0;
+    padding-right: 48px; /* deja sitio al corazon */
+    font-size: var(--texto-base);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .fav__titulo a { color: var(--color-texto); text-decoration: none; }
+  .fav__titulo a:hover { text-decoration: underline; }
+  .fav__precio {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--esp-1) var(--esp-2);
+    margin: 0;
+  }
+  .fav__antes { font-size: var(--texto-s); color: var(--color-texto-suave); }
+  .fav__ahora { font-size: var(--texto-M); font-weight: 600; }
+  .fav__descuento {
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--radio-s);
+    background: var(--color-exito);
+    color: #ffffff;
+    font-size: var(--texto-s);
+    font-weight: 700;
+  }
+  .fav__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--esp-2);
+    margin-top: auto;
+  }
+  .fav__calificacion { margin: 0; display: grid; font-size: var(--texto-base); }
+  .fav__estrellas { letter-spacing: 0.1em; }
+  .fav__carrito {
+    min-height: 44px;
+    padding: 0 var(--esp-3);
+    font: inherit;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--color-texto);
+    border: 1px solid var(--color-texto);
+    border-radius: var(--radio-s);
+    cursor: pointer;
+  }
+  .fav__carrito:hover { background: var(--color-marca-oscuro); border-color: var(--color-marca-oscuro); }
+  /* En el carrito: el estado lo dice aria-pressed, no una clase */
+  .fav__carrito[aria-pressed="true"] {
+    background: var(--color-marca-oscuro);
+    border-color: var(--color-marca-oscuro);
+  }
+  .fav__carrito[aria-pressed="true"]::before { content: "✓ "; }
+  .fav__quitar {
+    position: absolute;
+    top: var(--esp-2);
+    right: var(--esp-2);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-marca-oscuro);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-pildora);
+    cursor: pointer;
+  }
+  .fav__quitar:hover { color: var(--color-error); }
+  @media (max-width: 480px) {
+    .fav__cuerpo { padding: var(--esp-2); }
+    .fav__carrito { padding: 0 var(--esp-2); font-size: var(--texto-s); }
+  }
+</style>

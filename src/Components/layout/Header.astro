@@ -3,12 +3,14 @@
 // Marca y navegacion principal, con los colores del mockup.
 // "activo" llega desde cada pagina y debe coincidir con una "clave" de esta lista.
 const base = import.meta.env.BASE_URL;
+interface Props {
+  activo?: string;
+}
 const { activo } = Astro.props;
 
 const enlaces = [
   { nombre: "Inicio", ruta: "", clave: "inicio" },
   { nombre: "Catálogo", ruta: "catalogo", clave: "catalogo" },
-  { nombre: "Categorías", ruta: "categorias", clave: "categorias" },
   { nombre: "Favoritos", ruta: "favoritos", clave: "favoritos" },
   { nombre: "Contacto", ruta: "contacto", clave: "contacto" },
   { nombre: "Acerca de", ruta: "acerca-de", clave: "acerca-de" },

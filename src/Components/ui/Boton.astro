@@ -5,6 +5,15 @@
 //   href      si viene, se dibuja como <a>; si no, como <button>
 //   variante  "primario" | "secundario" | "fantasma"
 //   tamano    "normal" | "grande"
+interface Props {
+  href?: string;
+  variante?: "primario" | "secundario" | "fantasma";
+  tamano?: "normal" | "grande";
+  tipo?: "button" | "submit" | "reset";
+  // El resto (id, data-*, aria-*) pasa tal cual al boton o al enlace
+  [atributo: string]: any;
+}
+
 const {
   href,
   variante = "primario",

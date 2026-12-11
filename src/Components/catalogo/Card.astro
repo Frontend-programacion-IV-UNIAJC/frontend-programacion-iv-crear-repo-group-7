@@ -3,20 +3,24 @@
 // Resumen de un producto. Lo recibe por props: no va a buscar datos.
 import Etiqueta from "../ui/Etiqueta.astro";
 
-const { producto } = Astro.props;
+interface Props {
+  producto: any;
+  prioridad?: boolean;
+}
+// prioridad: las primeras tarjetas se ven al abrir, asi que no esperan (loading="eager").
+const { producto, prioridad = false } = Astro.props;
 const { id, titulo, categoria, imagen, descuento, precioFinal, calificacion } = producto;
 const base = import.meta.env.BASE_URL;
 const src = imagen.startsWith("http") ? imagen : `${base}${imagen}`;
 
-/** @param {number} n */
-const usd = (n) =>
+const usd = (n: number) =>
   new Intl.NumberFormat("es-CO", { style: "currency", currency: "USD" }).format(n);
 ---
 
 <article class="tarjeta">
   <div class="tarjeta__medio">
     <!-- width y height reservan el espacio antes de que llegue la imagen -->
-    <img class="tarjeta__imagen" src={src} alt="" width="400" height="300" loading="lazy" />
+    <img class="tarjeta__imagen" src={src} alt="" width="400" height="300" loading={prioridad ? "eager" : "lazy"} />
     {descuento > 0 && <span class="tarjeta__descuento">-{descuento}%</span>}
     <button
       class="tarjeta__favorito"

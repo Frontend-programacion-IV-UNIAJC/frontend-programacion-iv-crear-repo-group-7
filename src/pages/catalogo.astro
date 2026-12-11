@@ -21,6 +21,7 @@ const ordenes = [
 
 // Cuantas tarjetas caben en cada pagina. El script la lee de data-por-pagina.
 const POR_PAGINA = 6;
+const base = import.meta.env.BASE_URL;
 const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
 ---
 <Layout
@@ -46,15 +47,18 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
           <span id="conteo-texto">productos encontrados</span>
         </p>
 
+        <h2 class="solo-lectores">Productos</h2>
         <CardGrid productos={productos} mostrar={POR_PAGINA} />
 
         <div id="sin-resultados" hidden>
-          <Estado
-            tipo="vacio"
-            titulo="No encontramos productos"
-            mensaje="Prueba con otra palabra o quita algún filtro."
-          >
+          <Estado tipo="vacio">
             <Boton id="limpiar">Quitar filtros</Boton>
+          </Estado>
+        </div>
+
+        <div id="error" hidden>
+          <Estado tipo="error">
+            <Boton href={base} data-volver>Volver atrás</Boton>
           </Estado>
         </div>
 
@@ -76,6 +80,7 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
   const conteoNumero = document.querySelector<HTMLElement>("#conteo-numero");
   const conteoTexto = document.querySelector<HTMLElement>("#conteo-texto");
   const vacio = document.querySelector<HTMLElement>("#sin-resultados");
+  const errorEstado = document.querySelector<HTMLElement>("#error");
   const nav = document.querySelector<HTMLElement>("#paginacion");
   const botonesFiltro = document.querySelectorAll<HTMLButtonElement>(".filtro");
   const POR_PAGINA = Number(seccion?.dataset.porPagina ?? 6);
@@ -203,7 +208,13 @@ const totalPaginas = Math.max(1, Math.ceil(productos.length / POR_PAGINA));
     if (coincide) marcar("categoria", coincide.dataset.valor ?? "Todas");
   }
 
-  mostrar();
+  // Si algo falla al dibujar, se muestra el estado de error en vez de dejar la pagina rota
+  try {
+    mostrar();
+  } catch {
+    items.forEach((item) => { item.hidden = true; });
+    if (errorEstado) errorEstado.hidden = false;
+  }
 </script>
 
 <style>
